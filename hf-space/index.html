@@ -730,6 +730,8 @@ const provOf=k=>{for(const w in PROV)if(k.n.includes(w))return K.find(o=>o.n===P
 /* Kab/Kota: sesuai Diktum KETIGA, kewenangan ada pada KI Provinsi daerahnya; alternatif kedua KI Provinsi lain terdekat satu pulau */
 K.forEach(k=>{if(k.tier!=='kabkota')return;const P=provOf(k);const rest=K.filter(o=>o.tier==='prov'&&!o.noKI&&o.lv!=='Pusat'&&o!==P).map(o=>({o,d:hv(k,o),same:o.grp===k.grp})).sort((x,y)=>(y.same-x.same)||(x.d-y.d));k.nn=[{o:P,d:hv(k,P),same:true,own:true},rest[0]]});
 K.forEach(k=>{if(k.tier==='kabkota')return;k.nn=K.filter(o=>o!==k&&!o.noKI&&o.tier==='prov').map(o=>({o,d:hv(k,o),same:o.grp===k.grp})).sort((x,y)=>(y.same-x.same)||(x.d-y.d)).slice(0,2)});
+/* penetapan khusus sesuai Lampiran Keputusan Ketua KIP: [objek, alternatif 1, alternatif 2] */
+[['KI Maluku Utara','KI Sulawesi Utara','KI Maluku']].forEach(([n,a,b])=>{const k=K.find(o=>o.n===n),f=x=>{const o=K.find(q=>q.n===x);return{o,d:hv(k,o),same:o.grp===k.grp,sk:true}};k.nn=[f(a),f(b)]});
 const fmt=d=>d.toLocaleString('id-ID',{maximumFractionDigits:1})+' km';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
