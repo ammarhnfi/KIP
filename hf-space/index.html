@@ -703,7 +703,7 @@ tbody tr{cursor:pointer}tbody tr:hover td{background:color-mix(in srgb,var(--acc
 </style>
 <div class="w">
 <header><h1>Komisi Informasi Terdekat</h1>
-<p class="s">KI Pusat, 34 KI Provinsi, 4 KI Kabupaten/Kota, dan 4 provinsi baru Papua yang belum punya KI. Pilih objek atau klik baris tabel untuk melihat dua KI terdekat. Alternatif selalu setingkat (Provinsi dengan Provinsi, Kabupaten/Kota dengan Kabupaten/Kota) dan diutamakan yang satu pulau/kepulauan. Jarak dihitung garis lurus (haversine), bukan jarak tempuh.</p></header>
+<p class="s">KI Pusat, 34 KI Provinsi, 4 KI Kabupaten/Kota, dan 4 provinsi baru Papua yang belum punya KI. Pilih objek atau klik baris tabel untuk melihat dua KI terdekat. KI Provinsi dipasangkan dengan KI Provinsi lain (atau KI Pusat), diutamakan yang satu pulau/kepulauan. KI Kabupaten/Kota ditangani KI Provinsi daerahnya. Jarak dihitung garis lurus (haversine), bukan jarak tempuh.</p></header>
 <div class="ctl"><label for="sel">Objek</label><select id="sel"></select><input id="q" placeholder="Cari di tabel…" aria-label="Cari"><span class="seg" role="group" aria-label="Jenis peta"><button type="button" data-l="osm" aria-pressed="true">Peta</button><button type="button" data-l="sat" aria-pressed="false">Satelit</button></span><button type="button" id="all">Seluruh Indonesia</button><button type="button" id="xl" class="pri">Unduh Excel</button></div>
 <div id="map" role="region" aria-label="Peta Komisi Informasi"></div>
 <div class="leg"><span><i style="background:var(--fg)"></i>Objek</span><span><i style="background:var(--a1)"></i>Alternatif 1</span><span><i style="background:var(--a2)"></i>Alternatif 2</span><span><i style="background:var(--acc)"></i>KI lain</span><span id="msg"></span></div>
@@ -725,7 +725,11 @@ const tierOf=k=>/Kabupaten|Kota/.test(k.lv)?'kabkota':'prov';
 K.forEach(k=>{k.grp=grpOf(k.n);k.tier=tierOf(k)});
 /* aturan: alternatif harus setingkat (Provinsi dengan Provinsi, Kab/Kota dengan Kab/Kota);
    utamakan yang satu pulau/kepulauan, baru ambil pulau lain bila kurang dari dua */
-K.forEach(k=>{k.nn=K.filter(o=>o!==k&&!o.noKI&&o.lv!=='Pusat'&&o.tier===k.tier).map(o=>({o,d:hv(k,o),same:o.grp===k.grp})).sort((x,y)=>(y.same-x.same)||(x.d-y.d)).slice(0,2)});
+const PROV={'Cirebon':'KI Jawa Barat','Sumenep':'KI Jawa Timur','Bangkalan':'KI Jawa Timur'};
+const provOf=k=>{for(const w in PROV)if(k.n.includes(w))return K.find(o=>o.n===PROV[w]);return null};
+/* Kab/Kota: sesuai Diktum KETIGA, kewenangan ada pada KI Provinsi daerahnya; alternatif kedua KI Provinsi lain terdekat satu pulau */
+K.forEach(k=>{if(k.tier!=='kabkota')return;const P=provOf(k);const rest=K.filter(o=>o.tier==='prov'&&!o.noKI&&o.lv!=='Pusat'&&o!==P).map(o=>({o,d:hv(k,o),same:o.grp===k.grp})).sort((x,y)=>(y.same-x.same)||(x.d-y.d));k.nn=[{o:P,d:hv(k,P),same:true,own:true},rest[0]]});
+K.forEach(k=>{if(k.tier==='kabkota')return;k.nn=K.filter(o=>o!==k&&!o.noKI&&o.tier==='prov').map(o=>({o,d:hv(k,o),same:o.grp===k.grp})).sort((x,y)=>(y.same-x.same)||(x.d-y.d)).slice(0,2)});
 const fmt=d=>d.toLocaleString('id-ID',{maximumFractionDigits:1})+' km';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
